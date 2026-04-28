@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lección 8 – Diseño de Instrumentos y Encuestas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --orange: #db6015;
+    --yellow: #f7be00;
+    --blue-dark: #244b5a;
+    --red-brick: #993921;
+    --bg-light: #f0f8ff;
+    --white: #ffffff;
+    --green: #27ae60;
+    --red: #e74c3c;
+    --gray-light: #f5f6fa;
+    --gray-mid: #b0b8c1;
+    --shadow: 0 4px 24px rgba(36,75,90,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-light);
+    color: var(--blue-dark);
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .slides-wrapper { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+  .slide {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: none; flex-direction: column;
+    overflow-y: auto;
+    padding: 30px 60px 80px;
+    background: var(--white);
+    animation: fadeIn 0.35s ease;
+  }
+  .slide.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .nav-arrow {
+    position: fixed; top: 50%; transform: translateY(-50%);
+    width: 52px; height: 52px; border-radius: 50%; border: none;
+    background: var(--blue-dark); color: var(--white);
+    font-size: 24px; cursor: pointer; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.25); transition: all 0.2s;
+  }
+  .nav-arrow:hover { background: var(--orange); transform: translateY(-50%) scale(1.1); }
+  .nav-arrow.left { left: 8px; }
+  .nav-arrow.right { right: 8px; }
+  .nav-arrow:disabled { opacity: 0.3; cursor: default; }
+  .nav-arrow:disabled:hover { background: var(--blue-dark); transform: translateY(-50%); }
+
+  .progress-bar {
+    position: fixed; bottom: 0; left: 0; height: 6px;
+    background: linear-gradient(90deg, var(--orange), var(--yellow));
+    transition: width 0.4s ease; z-index: 100; border-radius: 0 3px 0 0;
+  }
+
+  .slide-counter {
+    position: fixed; bottom: 14px; right: 20px;
+    font-size: 15px; font-weight: 700; color: var(--blue-dark);
+    opacity: 0.5; z-index: 100;
+  }
+
+  .slide-header {
+    background: var(--blue-dark); color: var(--white);
+    padding: 18px 30px; border-radius: 14px; margin-bottom: 24px;
+    font-size: 26px; font-weight: 800; text-align: center;
+    letter-spacing: 0.5px; flex-shrink: 0;
+  }
+
+  .slide-subheader {
+    font-size: 20px; font-weight: 700; color: var(--blue-dark);
+    margin-bottom: 14px; border-left: 5px solid var(--orange); padding-left: 14px;
+  }
+
+  .content-text { font-size: 19px; line-height: 1.7; margin-bottom: 16px; text-align: justify; }
+  .content-text strong { color: var(--orange); }
+
+  .card-orange {
+    background: linear-gradient(135deg, #fef3e6, #fde8d0);
+    border-left: 5px solid var(--orange); border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .card-orange .card-title { font-size: 18px; font-weight: 800; color: var(--orange); margin-bottom: 8px; }
+  .card-orange .card-body { font-size: 17px; line-height: 1.6; color: var(--blue-dark); }
+
+  .tip-bar {
+    background: linear-gradient(135deg, #fff9e6, #fff3cc);
+    border-left: 5px solid var(--yellow); border-radius: 10px;
+    padding: 16px 20px; margin: 16px 0; font-size: 17px; line-height: 1.5;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .tip-bar .tip-icon { font-size: 24px; flex-shrink: 0; }
+
+  .format-box {
+    background: linear-gradient(135deg, #fbe8e4, #f7d4cc);
+    border: 2px solid var(--red-brick); border-radius: 12px;
+    padding: 20px 24px; margin: 16px 0;
+  }
+  .format-box .format-title { font-size: 18px; font-weight: 800; color: var(--red-brick); margin-bottom: 10px; }
+  .format-box .format-body { font-size: 17px; line-height: 1.6; color: var(--blue-dark); }
+
+  .success-box {
+    background: linear-gradient(135deg, #e8f8ef, #d0f0df);
+    border-left: 5px solid var(--green); border-radius: 12px;
+    padding: 18px 22px; margin: 14px 0; font-size: 17px; line-height: 1.6;
+  }
+
+  .keywords-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px; margin-top: 16px;
+  }
+
+  .keyword-card {
+    background: var(--white); border: 2px solid var(--blue-dark); border-radius: 14px;
+    padding: 18px; cursor: pointer; transition: all 0.3s ease; text-align: center;
+    min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .keyword-card:hover { border-color: var(--orange); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .keyword-card .kw-term { font-size: 18px; font-weight: 800; color: var(--blue-dark); }
+  .keyword-card .kw-def { display: none; font-size: 15px; color: #555; margin-top: 10px; line-height: 1.5; text-align: center; }
+  .keyword-card.revealed { border-color: var(--orange); background: linear-gradient(135deg, #fef3e6, #fde8d0); }
+  .keyword-card.revealed .kw-def { display: block; }
+
+  .portada { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; gap: 12px; }
+  .portada-badge { background: var(--orange); color: var(--white); font-size: 16px; font-weight: 700; padding: 8px 28px; border-radius: 30px; letter-spacing: 1px; text-transform: uppercase; }
+  .portada h1 { font-size: 46px; font-weight: 800; color: var(--blue-dark); line-height: 1.15; }
+  .portada h2 { font-size: 28px; font-weight: 600; color: var(--orange); }
+  .portada .portada-sub { font-size: 19px; color: #666; max-width: 600px; }
+  .portada .portada-footer { font-size: 15px; color: var(--gray-mid); margin-top: 12px; }
+
+  /* Quiz */
+  .quiz-option {
+    display: block; width: 100%; text-align: left; padding: 16px 20px; margin-bottom: 10px;
+    border: 2px solid #ddd; border-radius: 12px; background: var(--white);
+    font-size: 17px; font-family: inherit; cursor: pointer; transition: all 0.2s; color: var(--blue-dark);
+  }
+  .quiz-option:hover { border-color: var(--orange); background: #fef3e6; }
+  .quiz-option.correct { border-color: var(--green); background: #e8f8ef; color: var(--green); font-weight: 700; }
+  .quiz-option.incorrect { border-color: var(--red); background: #fde8e8; color: var(--red); opacity: 0.7; }
+  .quiz-option:disabled { cursor: default; }
+
+  .quiz-feedback { display: none; padding: 14px 18px; border-radius: 10px; font-size: 17px; font-weight: 600; margin-top: 10px; line-height: 1.5; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: #e8f8ef; color: var(--green); border-left: 4px solid var(--green); }
+  .quiz-feedback.incorrect-fb { background: #fde8e8; color: var(--red); border-left: 4px solid var(--red); }
+
+  /* Classify game */
+  .classify-container { display: flex; gap: 20px; margin-top: 16px; flex-wrap: wrap; }
+  .classify-col { flex: 1; min-width: 280px; }
+  .classify-col h3 { font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 12px; text-align: center; padding: 10px; border-radius: 10px; }
+  .classify-col.cerradas h3 { background: var(--blue-dark); }
+  .classify-col.abiertas h3 { background: var(--orange); }
+  .classify-zone { min-height: 120px; border: 2px dashed #ccc; border-radius: 12px; padding: 10px; transition: all 0.2s; }
+  .classify-zone.drag-over { border-color: var(--orange); background: #fef3e6; }
+
+  .drag-card {
+    padding: 12px 16px; margin-bottom: 8px; border-radius: 10px; font-size: 15px;
+    cursor: grab; transition: all 0.2s; user-select: none; background: var(--white);
+    border: 2px solid #ddd; text-align: center; font-weight: 600;
+  }
+  .drag-card:active { cursor: grabbing; }
+  .drag-card.placed-correct { border-color: var(--green); background: #e8f8ef; cursor: default; }
+  .drag-card.placed-wrong { border-color: var(--red); background: #fde8e8; }
+
+  .drag-source { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0; }
+
+  /* Matching */
+  .match-container { display: flex; gap: 20px; margin-top: 16px; flex-wrap: wrap; }
+  .match-col { flex: 1; min-width: 280px; }
+  .match-col h3 { font-size: 18px; font-weight: 700; color: var(--blue-dark); margin-bottom: 12px; text-align: center; }
+
+  .match-item { padding: 14px 18px; margin-bottom: 8px; border-radius: 10px; font-size: 16px; cursor: pointer; transition: all 0.2s; text-align: center; font-weight: 600; user-select: none; }
+  .match-term { background: var(--blue-dark); color: var(--white); border: 2px solid transparent; }
+  .match-term:hover { background: #1a3a47; }
+  .match-term.selected { background: var(--orange); border-color: var(--orange); }
+  .match-term.matched { background: var(--green); opacity: 0.7; cursor: default; }
+  .match-def { background: #f5f6fa; color: var(--blue-dark); border: 2px solid #ddd; }
+  .match-def:hover { border-color: var(--orange); }
+  .match-def.matched { border-color: var(--green); background: #e8f8ef; cursor: default; }
+  .match-def.wrong { border-color: var(--red); background: #fde8e8; }
+  .match-score { text-align: center; font-size: 18px; font-weight: 700; margin-top: 14px; color: var(--green); display: none; }
+  .match-score.show { display: block; }
+
+  /* True/False */
+  .tf-statement { background: #f5f6fa; border: 2px solid #ddd; border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .tf-text { flex: 1; font-size: 17px; min-width: 200px; line-height: 1.5; }
+  .tf-btns { display: flex; gap: 8px; }
+  .tf-btn { padding: 8px 20px; border: 2px solid #ddd; border-radius: 20px; background: var(--white); font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s; }
+  .tf-btn:hover { border-color: var(--orange); }
+  .tf-btn.tf-correct { border-color: var(--green); background: #e8f8ef; color: var(--green); }
+  .tf-btn.tf-wrong { border-color: var(--red); background: #fde8e8; color: var(--red); }
+  .tf-btn:disabled { cursor: default; opacity: 0.6; }
+  .tf-statement.answered-correct { border-color: var(--green); background: #e8f8ef; }
+  .tf-statement.answered-wrong { border-color: var(--red); background: #fde8e8; }
+
+  /* Metacognition */
+  .meta-question { background: #f5f6fa; border-radius: 12px; padding: 18px 22px; margin-bottom: 12px; }
+  .meta-question label { font-size: 17px; font-weight: 700; color: var(--blue-dark); display: block; margin-bottom: 8px; }
+  .meta-question textarea { width: 100%; border: 2px solid #ddd; border-radius: 10px; padding: 12px; font-size: 16px; font-family: inherit; resize: vertical; min-height: 60px; transition: border-color 0.2s; }
+  .meta-question textarea:focus { outline: none; border-color: var(--orange); }
+
+  /* Table */
+  .table-metodologia { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 16px; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .table-metodologia th { background: var(--blue-dark); color: var(--white); padding: 14px 16px; font-weight: 700; text-align: left; font-size: 16px; }
+  .table-metodologia td { padding: 12px 16px; border-bottom: 1px solid #eee; vertical-align: top; line-height: 1.5; }
+  .table-metodologia tr:nth-child(even) { background: #f8f9fc; }
+  .table-metodologia tr:hover { background: #fef3e6; }
+
+  /* Checklist */
+  .checklist { list-style: none; margin: 14px 0; }
+  .checklist li { font-size: 17px; padding: 10px 14px; margin-bottom: 6px; border-radius: 8px; display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+  .checklist li .check-icon { color: var(--green); font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+  /* Example doc */
+  .example-doc { background: var(--white); border: 2px solid #ccc; border-radius: 4px; padding: 30px 40px; max-width: 700px; margin: 16px auto; font-family: Arial, sans-serif; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .example-doc .doc-title { font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 16px; font-family: Arial, sans-serif; }
+  .example-doc .doc-subtitle { font-size: 14px; font-weight: bold; margin-bottom: 8px; font-family: Arial, sans-serif; }
+  .example-doc .doc-text { font-size: 12px; line-height: 1.6; text-align: justify; margin-bottom: 12px; font-family: Arial, sans-serif; }
+  .example-doc .doc-question { font-size: 12px; line-height: 1.6; margin-bottom: 10px; font-family: Arial, sans-serif; padding-left: 8px; border-left: 3px solid var(--orange); }
+
+  /* Comparison boxes */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .compare-box { border-radius: 14px; padding: 20px; }
+  .compare-box.cerrada { background: linear-gradient(135deg, #e8f0f5, #d4e4ed); border: 2px solid var(--blue-dark); }
+  .compare-box.abierta { background: linear-gradient(135deg, #fef3e6, #fde8d0); border: 2px solid var(--orange); }
+  .compare-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
+  .compare-box.cerrada h3 { color: var(--blue-dark); }
+  .compare-box.abierta h3 { color: var(--orange); }
+  .compare-box p { font-size: 16px; line-height: 1.6; margin-bottom: 8px; }
+  .compare-box .example-q { background: var(--white); border-radius: 8px; padding: 12px; margin-top: 8px; font-size: 15px; line-height: 1.5; }
+
+  /* Buttons */
+  .btn-check { display: inline-block; padding: 14px 36px; background: var(--orange); color: var(--white); border: none; border-radius: 30px; font-size: 17px; font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s; margin-top: 14px; }
+  .btn-check:hover { background: #c4520e; transform: scale(1.03); }
+  .btn-retry { display: none; padding: 12px 30px; background: var(--blue-dark); color: var(--white); border: none; border-radius: 30px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; margin-top: 10px; transition: all 0.2s; }
+  .btn-retry:hover { background: #1a3a47; }
+
+  /* Google Forms steps */
+  .gf-step { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
+  .gf-num { width: 38px; height: 38px; background: var(--orange); color: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex-shrink: 0; }
+  .gf-content { font-size: 17px; line-height: 1.6; }
+  .gf-content strong { color: var(--blue-dark); }
+
+  @media (max-width: 768px) {
+    .slide { padding: 20px 24px 70px; }
+    .slide-header { font-size: 21px; padding: 14px 20px; }
+    .content-text { font-size: 17px; }
+    .portada h1 { font-size: 32px; }
+    .portada h2 { font-size: 22px; }
+    .nav-arrow { width: 44px; height: 44px; font-size: 20px; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .classify-container { flex-direction: column; }
+    .match-container { flex-direction: column; }
+    .keywords-grid { grid-template-columns: 1fr; }
+    .example-doc { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="slides-wrapper">
+
+<!-- ===== SLIDE 1: PORTADA ===== -->
+<div class="slide active" id="slide-1">
+  <div class="portada">
+    <div class="portada-badge">Seminario · Etapa III</div>
+    <h1>Diseño de Instrumentos<br>y Encuestas</h1>
+    <h2>Lección 8</h2>
+    <p class="portada-sub">Aprende a diseñar las herramientas que te permitirán recopilar datos reales para tu investigación.</p>
+    <p class="portada-footer">Colegio Escolaris · 5.° Bachillerato · 2026</p>
+  </div>
+</div>
+
+<!-- ===== SLIDE 2: OBJETIVOS ===== -->
+<div class="slide" id="slide-2">
+  <div class="slide-header">🎯 Objetivos de Aprendizaje</div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px; max-width:800px; margin:0 auto;">
+    <div class="card-orange">
+      <div class="card-body">📌 Comprender qué son los instrumentos de recolección de datos y para qué sirven.</div>
+    </div>
+    <div class="card-orange">
+      <div class="card-body">📌 Diferenciar entre <strong>preguntas cerradas</strong> y <strong>preguntas abiertas</strong>, y saber cuándo usar cada una.</div>
+    </div>
+    <div class="card-orange">
+      <div class="card-body">📌 Diseñar una <strong>encuesta en línea</strong> con mínimo 10 preguntas relacionadas con tu problema, objetivos e hipótesis.</div>
+    </div>
+    <div class="card-orange">
+      <div class="card-body">📌 Crear tu encuesta en <strong>Google Forms</strong> o <strong>Microsoft Forms</strong> lista para enviar a tus participantes.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 3: ACTIVACIÓN ===== -->
+<div class="slide" id="slide-3">
+  <div class="slide-header">🧠 ¿Dónde estás en tu proyecto?</div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <p class="content-text">En la Lección 6 construiste tu <strong>Marco Teórico</strong> y en la Lección 7 diseñaste tu <strong>plan metodológico</strong>: la matriz, el plan de acción y el cronograma.</p>
+    <div class="success-box">
+      ✅ <strong>Ya sabes QUÉ investigar, POR QUÉ y CÓMO.</strong><br>
+      Ahora necesitas construir las <strong>herramientas</strong> para recopilar tus datos.
+    </div>
+    <p class="content-text">En tu diseño metodológico definiste que usarías encuestas en línea y observación directa. En esta lección vas a <strong>diseñar tu encuesta</strong>: las preguntas concretas que harás a tus participantes.</p>
+    <div class="tip-bar">
+      <span class="tip-icon">💡</span>
+      <span>Piensa en la encuesta como tu <strong>lupa de investigador</strong>: las preguntas que hagas determinan qué información obtienes. Buenas preguntas = buenos datos.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 4: PALABRAS CLAVE ===== -->
+<div class="slide" id="slide-4">
+  <div class="slide-header">🔑 Palabras Clave</div>
+  <p class="content-text" style="text-align:center;">Toca cada tarjeta para descubrir su significado.</p>
+  <div class="keywords-grid">
+    <div class="keyword-card" onclick="this.classList.toggle('revealed')">
+      <div class="kw-term">Instrumento de Recolección</div>
+      <div class="kw-def">Herramienta que usas para obtener datos: encuestas, entrevistas, guías de observación.</div>
+    </div>
+    <div class="keyword-card" onclick="this.classList.toggle('revealed')">
+      <div class="kw-term">Encuesta</div>
+      <div class="kw-def">Conjunto de preguntas estructuradas que se aplican a un grupo de personas para obtener información sobre un tema.</div>
+    </div>
+    <div class="keyword-card" onclick="this.classList.toggle('revealed')">
+      <div class="kw-term">Pregunta Cerrada</div>
+      <div class="kw-def">Pregunta con opciones de respuesta predefinidas (Sí/No, opción múltiple). Fácil de analizar con gráficos.</div>
+    </div>
+    <div class="keyword-card" onclick="this.classList.toggle('revealed')">
+      <div class="kw-term">Pregunta Abierta</div>
+      <div class="kw-def">Pregunta sin opciones fijas: el participante responde con sus propias palabras. Da información más detallada.</div>
+    </div>
+    <div class="keyword-card" onclick="this.classList.toggle('revealed')">
+      <div class="kw-term">Google Forms</div>
+      <div class="kw-def">Herramienta gratuita de Google para crear encuestas en línea, recopilar respuestas y generar gráficos automáticos.</div>
+    </div>
+    <div class="keyword-card" onclick="this.classList.toggle('revealed')">
+      <div class="kw-term">Microsoft Forms</div>
+      <div class="kw-def">Herramienta de Microsoft (incluida en tu correo institucional de Outlook) para crear encuestas en línea con gráficos automáticos.</div>
+    </div>
+    <div class="keyword-card" onclick="this.classList.toggle('revealed')">
+      <div class="kw-term">Escala de Likert</div>
+      <div class="kw-def">Tipo de pregunta cerrada donde el participante indica su nivel de acuerdo: "Muy de acuerdo", "De acuerdo", "Neutral", "En desacuerdo", "Muy en desacuerdo".</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 5: INSTRUMENTOS DE RECOLECCIÓN ===== -->
+<div class="slide" id="slide-5">
+  <div class="slide-header">🔍 ¿Qué son los Instrumentos de Recolección?</div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <p class="content-text">Los <strong>instrumentos de recolección de datos</strong> son las herramientas que utilizas para obtener información directamente de las personas o del entorno que investigas.</p>
+    <p class="content-text">Las preguntas de tu instrumento deben estar <strong>relacionadas directamente</strong> con tus objetivos, tu planteamiento del problema y tu hipótesis de acción. Si una pregunta no conecta con ninguno de estos elementos, probablemente no la necesitas.</p>
+    <div class="slide-subheader">Técnicas disponibles para tu proyecto:</div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:12px;">
+      <div class="card-orange">
+        <div class="card-title">📋 Encuesta en línea</div>
+        <div class="card-body">La más práctica para tu proyecto. Usarás <strong>Google Forms</strong> y la enviarás por WhatsApp o correo.</div>
+      </div>
+      <div class="card-orange">
+        <div class="card-title">🎙️ Entrevista virtual</div>
+        <div class="card-body">Conversación guiada por videollamada o WhatsApp. Útil para obtener respuestas profundas.</div>
+      </div>
+      <div class="card-orange">
+        <div class="card-title">👁️ Observación directa</div>
+        <div class="card-body">Registrar lo que ves en tu entorno cercano: anotar comportamientos, situaciones o condiciones.</div>
+      </div>
+    </div>
+    <div class="format-box" style="margin-top:16px;">
+      <div class="format-title">⚠️ Para tu proyecto individual</div>
+      <div class="format-body">En esta lección nos enfocamos en la <strong>encuesta en línea</strong>, que es el instrumento principal de tu investigación. Todo se hace desde tu entorno seguro.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 6: PREGUNTAS CERRADAS ===== -->
+<div class="slide" id="slide-6">
+  <div class="slide-header">🔒 Preguntas Cerradas</div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <p class="content-text">Las <strong>preguntas cerradas</strong> tienen opciones de respuesta predefinidas. El participante elige entre las opciones que tú le das. Son <strong>fáciles de analizar</strong> porque puedes hacer gráficos y porcentajes.</p>
+    <div class="slide-subheader">Tipos de preguntas cerradas:</div>
+    <div class="card-orange">
+      <div class="card-title">1. Sí / No</div>
+      <div class="card-body">¿Separa usted la basura en su hogar? &nbsp; <strong>Sí ___ &nbsp; No ___</strong></div>
+    </div>
+    <div class="card-orange">
+      <div class="card-title">2. Opción múltiple</div>
+      <div class="card-body">¿Qué tipo de basura genera más en su hogar?<br>a) Orgánica &nbsp; b) Plásticos &nbsp; c) Papel/cartón &nbsp; d) Vidrio</div>
+    </div>
+    <div class="card-orange">
+      <div class="card-title">3. Escala de Likert</div>
+      <div class="card-body">¿Qué tan importante considera la separación de residuos?<br>Muy importante · Importante · Neutral · Poco importante · Nada importante</div>
+    </div>
+    <div class="tip-bar">
+      <span class="tip-icon">💡</span>
+      <span><strong>Ventaja:</strong> fáciles de tabular y graficar. <strong>Limitación:</strong> no permiten que el participante se exprese libremente.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 7: PREGUNTAS ABIERTAS ===== -->
+<div class="slide" id="slide-7">
+  <div class="slide-header">🔓 Preguntas Abiertas</div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <p class="content-text">Las <strong>preguntas abiertas</strong> no tienen opciones predefinidas. El participante responde con sus propias palabras, lo que te da información más <strong>detallada y profunda</strong>.</p>
+    <div class="slide-subheader">Ejemplos (tema: contaminación ambiental):</div>
+    <div class="card-orange">
+      <div class="card-body">📝 ¿Cómo maneja usted la basura en su hogar?</div>
+    </div>
+    <div class="card-orange">
+      <div class="card-body">📝 ¿Qué obstáculos enfrenta para separar los residuos en su vecindario?</div>
+    </div>
+    <div class="card-orange">
+      <div class="card-body">📝 ¿Qué cambios sugeriría para mejorar el manejo de basura en su comunidad?</div>
+    </div>
+    <div class="tip-bar">
+      <span class="tip-icon">💡</span>
+      <span><strong>Ventaja:</strong> obtienes respuestas profundas y experiencias reales. <strong>Limitación:</strong> más difíciles de analizar porque cada respuesta es diferente.</span>
+    </div>
+    <div class="success-box">
+      ✅ <strong>Tu encuesta debe combinar ambos tipos.</strong> Se recomienda usar más preguntas cerradas (para datos cuantitativos) y unas pocas abiertas (para datos cualitativos).
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 8: COMPARACIÓN VISUAL ===== -->
+<div class="slide" id="slide-8">
+  <div class="slide-header">⚖️ Cerradas vs. Abiertas: Comparación</div>
+  <div class="compare-grid">
+    <div class="compare-box cerrada">
+      <h3>🔒 Preguntas Cerradas</h3>
+      <p>✔ Opciones predefinidas</p>
+      <p>✔ Fáciles de graficar</p>
+      <p>✔ Análisis cuantitativo (números, %)</p>
+      <p>✔ Respuesta rápida para el participante</p>
+      <div class="example-q">
+        <strong>Ejemplo:</strong><br>
+        ¿Con qué frecuencia separa la basura?<br>
+        ○ Siempre &nbsp; ○ A veces &nbsp; ○ Nunca
+      </div>
+    </div>
+    <div class="compare-box abierta">
+      <h3>🔓 Preguntas Abiertas</h3>
+      <p>✔ Sin opciones fijas</p>
+      <p>✔ Respuestas detalladas</p>
+      <p>✔ Análisis cualitativo (opiniones)</p>
+      <p>✔ Revelan experiencias personales</p>
+      <div class="example-q">
+        <strong>Ejemplo:</strong><br>
+        ¿Qué dificultades encuentra al intentar separar la basura en su hogar?<br>
+        <em style="color:#999;">Respuesta libre...</em>
+      </div>
+    </div>
+  </div>
+  <div class="format-box">
+    <div class="format-title">📊 Recomendación para tu encuesta</div>
+    <div class="format-body">Usa aproximadamente <strong>7-8 preguntas cerradas</strong> y <strong>2-3 preguntas abiertas</strong> para completar tu mínimo de 10 preguntas. Así tendrás datos fáciles de graficar y también información cualitativa rica.</div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 9: CONECTAR PREGUNTAS CON OBJETIVOS ===== -->
+<div class="slide" id="slide-9">
+  <div class="slide-header">🔗 Conecta tus Preguntas con tu Investigación</div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <p class="content-text">Cada pregunta de tu encuesta debe <strong>servir para algo</strong>. Antes de escribir una pregunta, pregúntate: ¿esto me ayuda a responder mis preguntas de investigación o a comprobar mi hipótesis?</p>
+    <div class="slide-subheader">Ejemplo de conexión:</div>
+    <table class="table-metodologia" style="font-size:15px;">
+      <thead>
+        <tr><th style="width:40%;">Elemento de tu proyecto</th><th>Pregunta de encuesta relacionada</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700; color:var(--orange);">Objetivo: Evaluar hábitos de manejo de basura</td>
+          <td>¿Separa usted la basura en su hogar? (Sí/No)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700; color:var(--orange);">Pregunta de investigación: ¿Cómo manejan la basura las familias?</td>
+          <td>¿Qué tipo de basura genera más? (opción múltiple)</td>
+        </tr>
+        <tr>
+          <td style="font-weight:700; color:var(--orange);">Hipótesis: Una campaña educativa cambiará hábitos</td>
+          <td>¿Estaría dispuesto/a a recibir información sobre separación de residuos? (Sí/No)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tip-bar">
+      <span class="tip-icon">💡</span>
+      <span>Si una pregunta no se conecta con tus objetivos, tu problema o tu hipótesis, <strong>no la incluyas</strong>. Cada pregunta debe tener un propósito claro.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 10: GOOGLE FORMS ===== -->
+<div class="slide" id="slide-10">
+  <div class="slide-header">📱 Crea tu Encuesta en Línea</div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <p class="content-text">Puedes usar <strong>Google Forms</strong> o <strong>Microsoft Forms</strong> (disponible con tu correo institucional de Outlook). Ambas son gratuitas y funcionan de manera similar.</p>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px;">
+      <div style="border:2px solid var(--blue-dark); border-radius:14px; padding:20px;">
+        <div style="font-size:18px; font-weight:800; color:var(--blue-dark); margin-bottom:12px; text-align:center;">🟦 Google Forms</div>
+        <div class="gf-step"><div class="gf-num" style="background:var(--blue-dark);">1</div><div class="gf-content">Ingresa a <strong>forms.google.com</strong></div></div>
+        <div class="gf-step"><div class="gf-num" style="background:var(--blue-dark);">2</div><div class="gf-content">Clic en <strong>"En blanco"</strong></div></div>
+        <div class="gf-step"><div class="gf-num" style="background:var(--blue-dark);">3</div><div class="gf-content">Escribe título y descripción</div></div>
+        <div class="gf-step"><div class="gf-num" style="background:var(--blue-dark);">4</div><div class="gf-content">Agrega preguntas con <strong>"+"</strong></div></div>
+        <div class="gf-step"><div class="gf-num" style="background:var(--blue-dark);">5</div><div class="gf-content">Clic en <strong>"Enviar"</strong> → copia el enlace</div></div>
+        <div class="gf-step"><div class="gf-num" style="background:var(--blue-dark);">6</div><div class="gf-content">Respuestas con gráficos automáticos</div></div>
+      </div>
+
+      <div style="border:2px solid var(--orange); border-radius:14px; padding:20px;">
+        <div style="font-size:18px; font-weight:800; color:var(--orange); margin-bottom:12px; text-align:center;">🟧 Microsoft Forms</div>
+        <div class="gf-step"><div class="gf-num">1</div><div class="gf-content">Ingresa a <strong>forms.office.com</strong> con tu correo institucional</div></div>
+        <div class="gf-step"><div class="gf-num">2</div><div class="gf-content">Clic en <strong>"Nuevo formulario"</strong></div></div>
+        <div class="gf-step"><div class="gf-num">3</div><div class="gf-content">Escribe título y descripción</div></div>
+        <div class="gf-step"><div class="gf-num">4</div><div class="gf-content">Agrega preguntas con <strong>"Agregar nueva"</strong></div></div>
+        <div class="gf-step"><div class="gf-num">5</div><div class="gf-content">Clic en <strong>"Recopilar respuestas"</strong> → copia el enlace</div></div>
+        <div class="gf-step"><div class="gf-num">6</div><div class="gf-content">Respuestas con gráficos automáticos</div></div>
+      </div>
+    </div>
+
+    <div class="tip-bar">
+      <span class="tip-icon">💡</span>
+      <span>Puedes usar <strong>cualquiera de las dos</strong>. Si ya tienes correo institucional de Outlook, Microsoft Forms puede ser más cómodo. Ambas generan un enlace para compartir por WhatsApp o correo.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 11: EJEMPLO COMPLETO DE ENCUESTA ===== -->
+<div class="slide" id="slide-11">
+  <div class="slide-header">📄 Ejemplo: Encuesta Completa (10 preguntas)</div>
+  <p class="content-text" style="text-align:center;">Tema: <strong>Manejo de residuos en mi vecindario</strong></p>
+  <table class="table-metodologia" style="font-size:14px;">
+    <thead>
+      <tr><th style="width:40px;">No.</th><th>Pregunta</th><th style="width:100px;">Tipo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td style="color:var(--orange); font-weight:700;">1</td><td>¿Separa usted la basura en su hogar?</td><td>Cerrada (Sí/No)</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">2</td><td>¿Qué tipo de basura genera más en su hogar?</td><td>Cerrada (opción múltiple)</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">3</td><td>¿Con qué frecuencia sacan la basura?</td><td>Cerrada (opción múltiple)</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">4</td><td>¿Qué tan importante considera la separación de residuos?</td><td>Cerrada (Likert)</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">5</td><td>¿Conoce algún programa de reciclaje en su vecindario?</td><td>Cerrada (Sí/No)</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">6</td><td>¿Estaría dispuesto/a a participar en una campaña de separación de residuos?</td><td>Cerrada (Sí/No)</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">7</td><td>¿Qué medio prefiere para recibir información educativa?</td><td>Cerrada (opción múltiple)</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">8</td><td>¿Cómo maneja actualmente la basura en su hogar?</td><td>Abierta</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">9</td><td>¿Qué obstáculos enfrenta para separar los residuos?</td><td>Abierta</td></tr>
+      <tr><td style="color:var(--orange); font-weight:700;">10</td><td>¿Qué sugerencia daría para mejorar el manejo de basura en su vecindario?</td><td>Abierta</td></tr>
+    </tbody>
+  </table>
+  <div class="tip-bar">
+    <span class="tip-icon">💡</span>
+    <span>Observa la proporción: <strong>7 cerradas + 3 abiertas</strong>. Las cerradas dan datos cuantitativos y las abiertas dan información cualitativa. Tu encuesta debe seguir una proporción similar.</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 12: ACTIVIDAD - QUIZ ===== -->
+<div class="slide" id="slide-12">
+  <div class="slide-header">✏️ Actividad 1: Selección Múltiple</div>
+
+  <p class="content-text" style="font-weight:700;">1. ¿Cuál es la ventaja principal de las preguntas cerradas?</p>
+  <div id="q1">
+    <button class="quiz-option" onclick="checkQuiz('q1',this,false)">Permiten respuestas más detalladas y profundas.</button>
+    <button class="quiz-option" onclick="checkQuiz('q1',this,true)">Son fáciles de tabular, graficar y analizar con porcentajes.</button>
+    <button class="quiz-option" onclick="checkQuiz('q1',this,false)">No requieren que el investigador piense en opciones.</button>
+  </div>
+  <div id="q1-correct" class="quiz-feedback correct-fb">✅ ¡Correcto! Las preguntas cerradas producen datos cuantitativos que se pueden graficar fácilmente.</div>
+  <div id="q1-incorrect" class="quiz-feedback incorrect-fb">❌ Las respuestas detalladas son ventaja de las abiertas. Las cerradas se destacan por ser fáciles de analizar. Intenta de nuevo.</div>
+
+  <p class="content-text" style="font-weight:700; margin-top:20px;">2. ¿Cuántas preguntas como mínimo debe tener tu encuesta?</p>
+  <div id="q2">
+    <button class="quiz-option" onclick="checkQuiz('q2',this,false)">5 preguntas</button>
+    <button class="quiz-option" onclick="checkQuiz('q2',this,true)">10 preguntas</button>
+    <button class="quiz-option" onclick="checkQuiz('q2',this,false)">20 preguntas</button>
+  </div>
+  <div id="q2-correct" class="quiz-feedback correct-fb">✅ ¡Exacto! Tu encuesta debe tener mínimo 10 preguntas, combinando cerradas y abiertas.</div>
+  <div id="q2-incorrect" class="quiz-feedback incorrect-fb">❌ Revisa las instrucciones. El mínimo establecido es diferente. Intenta de nuevo.</div>
+
+  <p class="content-text" style="font-weight:700; margin-top:20px;">3. ¿Qué debes verificar ANTES de incluir una pregunta en tu encuesta?</p>
+  <div id="q3">
+    <button class="quiz-option" onclick="checkQuiz('q3',this,false)">Que sea interesante y divertida para el participante.</button>
+    <button class="quiz-option" onclick="checkQuiz('q3',this,false)">Que tenga muchas opciones de respuesta.</button>
+    <button class="quiz-option" onclick="checkQuiz('q3',this,true)">Que se conecte con tus objetivos, problema o hipótesis.</button>
+  </div>
+  <div id="q3-correct" class="quiz-feedback correct-fb">✅ ¡Perfecto! Cada pregunta debe tener un propósito claro relacionado con tu investigación.</div>
+  <div id="q3-incorrect" class="quiz-feedback incorrect-fb">❌ Lo más importante es que cada pregunta sirva para tu investigación. Intenta de nuevo.</div>
+</div>
+
+<!-- ===== SLIDE 13: ACTIVIDAD - EMPAREJAR ===== -->
+<div class="slide" id="slide-13">
+  <div class="slide-header">🔗 Actividad 2: Empareja Conceptos</div>
+  <p class="content-text">Selecciona un término azul y luego su definición correcta.</p>
+  <div class="match-container" id="match-game">
+    <div class="match-col">
+      <h3>Término</h3>
+      <div class="match-term match-item" data-match="A" onclick="selectTerm(this)">Pregunta cerrada</div>
+      <div class="match-term match-item" data-match="B" onclick="selectTerm(this)">Pregunta abierta</div>
+      <div class="match-term match-item" data-match="C" onclick="selectTerm(this)">Escala de Likert</div>
+      <div class="match-term match-item" data-match="D" onclick="selectTerm(this)">Google / Microsoft Forms</div>
+      <div class="match-term match-item" data-match="E" onclick="selectTerm(this)">Observación directa</div>
+    </div>
+    <div class="match-col">
+      <h3>Definición</h3>
+      <div class="match-def match-item" data-match="C" onclick="selectDef(this)">Mide niveles de acuerdo: "Muy de acuerdo" a "Muy en desacuerdo".</div>
+      <div class="match-def match-item" data-match="E" onclick="selectDef(this)">Registrar lo que ves en tu entorno cercano.</div>
+      <div class="match-def match-item" data-match="A" onclick="selectDef(this)">Opciones predefinidas, fácil de graficar.</div>
+      <div class="match-def match-item" data-match="D" onclick="selectDef(this)">Herramientas gratuitas para encuestas en línea.</div>
+      <div class="match-def match-item" data-match="B" onclick="selectDef(this)">Respuesta libre, información profunda.</div>
+    </div>
+  </div>
+  <div class="match-score" id="match-score">🎉 ¡Excelente! Emparejaste todos los conceptos correctamente.</div>
+</div>
+
+<!-- ===== SLIDE 14: ACTIVIDAD - CLASIFICAR ===== -->
+<div class="slide" id="slide-14">
+  <div class="slide-header">📦 Actividad 3: Clasifica las Preguntas</div>
+  <p class="content-text">Toca cada pregunta y luego toca la categoría correcta: ¿es cerrada o abierta?</p>
+
+  <div id="classify-source" class="drag-source">
+    <div class="drag-card" data-type="cerrada" onclick="selectCard(this)">¿Separa usted la basura? (Sí/No)</div>
+    <div class="drag-card" data-type="abierta" onclick="selectCard(this)">¿Qué obstáculos enfrenta para reciclar?</div>
+    <div class="drag-card" data-type="cerrada" onclick="selectCard(this)">¿Qué tan importante es reciclar? (Likert)</div>
+    <div class="drag-card" data-type="abierta" onclick="selectCard(this)">¿Qué cambios sugeriría en su comunidad?</div>
+    <div class="drag-card" data-type="cerrada" onclick="selectCard(this)">¿Conoce programas de reciclaje? (Sí/No)</div>
+    <div class="drag-card" data-type="abierta" onclick="selectCard(this)">¿Cómo maneja la basura en su hogar?</div>
+  </div>
+
+  <div class="classify-container">
+    <div class="classify-col cerradas">
+      <h3>🔒 Cerradas</h3>
+      <div class="classify-zone" id="zone-cerrada" onclick="placeCard('cerrada')"></div>
+    </div>
+    <div class="classify-col abiertas">
+      <h3>🔓 Abiertas</h3>
+      <div class="classify-zone" id="zone-abierta" onclick="placeCard('abierta')"></div>
+    </div>
+  </div>
+  <div id="classify-score" class="match-score"></div>
+</div>
+
+<!-- ===== SLIDE 15: ACTIVIDAD - V/F ===== -->
+<div class="slide" id="slide-15">
+  <div class="slide-header">✅❌ Actividad 4: Verdadero o Falso</div>
+
+  <div class="tf-statement" id="tf1">
+    <div class="tf-text">Las preguntas abiertas son más fáciles de graficar que las cerradas.</div>
+    <div class="tf-btns">
+      <button class="tf-btn" onclick="checkTF('tf1',this,false)">V</button>
+      <button class="tf-btn" onclick="checkTF('tf1',this,true)">F</button>
+    </div>
+  </div>
+
+  <div class="tf-statement" id="tf2">
+    <div class="tf-text">Tu encuesta debe tener mínimo 10 preguntas.</div>
+    <div class="tf-btns">
+      <button class="tf-btn" onclick="checkTF('tf2',this,true)">V</button>
+      <button class="tf-btn" onclick="checkTF('tf2',this,false)">F</button>
+    </div>
+  </div>
+
+  <div class="tf-statement" id="tf3">
+    <div class="tf-text">Cada pregunta de la encuesta debe conectarse con tus objetivos, problema o hipótesis.</div>
+    <div class="tf-btns">
+      <button class="tf-btn" onclick="checkTF('tf3',this,true)">V</button>
+      <button class="tf-btn" onclick="checkTF('tf3',this,false)">F</button>
+    </div>
+  </div>
+
+  <div class="tf-statement" id="tf4">
+    <div class="tf-text">La escala de Likert es un tipo de pregunta abierta.</div>
+    <div class="tf-btns">
+      <button class="tf-btn" onclick="checkTF('tf4',this,false)">V</button>
+      <button class="tf-btn" onclick="checkTF('tf4',this,true)">F</button>
+    </div>
+  </div>
+
+  <div class="tf-statement" id="tf5">
+    <div class="tf-text">Google Forms permite recopilar respuestas y generar gráficos automáticos.</div>
+    <div class="tf-btns">
+      <button class="tf-btn" onclick="checkTF('tf5',this,true)">V</button>
+      <button class="tf-btn" onclick="checkTF('tf5',this,false)">F</button>
+    </div>
+  </div>
+
+  <div class="tf-statement" id="tf6">
+    <div class="tf-text">Tu encuesta debe tener solo preguntas cerradas para que sea más fácil de analizar.</div>
+    <div class="tf-btns">
+      <button class="tf-btn" onclick="checkTF('tf6',this,false)">V</button>
+      <button class="tf-btn" onclick="checkTF('tf6',this,true)">F</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 16: METACOGNICIÓN ===== -->
+<div class="slide" id="slide-16">
+  <div class="slide-header">🪞 Metacognición: Reflexiona sobre tu aprendizaje</div>
+  <p class="content-text">Tómate un momento para reflexionar antes de diseñar tu encuesta:</p>
+  <div class="meta-question">
+    <label>1. ¿Cuántas preguntas cerradas y cuántas abiertas planeas incluir en tu encuesta? ¿Por qué esa proporción?</label>
+    <textarea placeholder="Escribe tu reflexión aquí..."></textarea>
+  </div>
+  <div class="meta-question">
+    <label>2. Escribe una pregunta de tu encuesta y explica con qué objetivo o pregunta de investigación se conecta.</label>
+    <textarea placeholder="Escribe tu reflexión aquí..."></textarea>
+  </div>
+  <div class="meta-question">
+    <label>3. ¿A quiénes les enviarás tu encuesta y por qué medio (WhatsApp, correo)?</label>
+    <textarea placeholder="Escribe tu reflexión aquí..."></textarea>
+  </div>
+  <div class="tip-bar">
+    <span class="tip-icon">💡</span>
+    <span>Estas reflexiones son solo para ti. Te ayudarán a pensar mejor antes de diseñar tu encuesta.</span>
+  </div>
+</div>
+
+<!-- ===== SLIDE 17: INSTRUCCIONES DE ENTREGA ===== -->
+<div class="slide" id="slide-17">
+  <div class="slide-header">📦 Producto de Entrega: Lección 8</div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <p class="content-text">Deberás entregar <strong>un documento en Word</strong> que contenga:</p>
+    <ul class="checklist">
+      <li><span class="check-icon">✅</span> <strong>Parte 1:</strong> Listado de tus preguntas (mínimo 10), indicando si cada una es cerrada o abierta, y con qué objetivo/pregunta de investigación se conecta.</li>
+      <li><span class="check-icon">✅</span> <strong>Parte 2:</strong> Enlace de tu encuesta en <strong>Google Forms o Microsoft Forms</strong>, lista para ser enviada.</li>
+    </ul>
+
+    <div class="format-box">
+      <div class="format-title">📐 Formato obligatorio</div>
+      <div class="format-body">
+        • Letra: <strong>Arial 12</strong> para texto, <strong>Arial 14 negrita</strong> para subtítulos<br>
+        • Texto <strong>justificado</strong> (usa Ctrl + J en Word)<br>
+        • Formato: <strong>solo Word (.docx)</strong> — no se aceptan PDF<br>
+        • Subir al espacio indicado por tu docente
+      </div>
+    </div>
+
+    <div style="display:flex; gap:16px; margin-top:12px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:250px; border:2px solid var(--green); border-radius:12px; padding:16px; text-align:center;">
+        <div style="font-size:16px; font-weight:800; color:var(--green); margin-bottom:6px;">✅ Texto justificado (correcto)</div>
+        <div style="background:#f9f9f9; padding:12px; border-radius:8px; font-family:Arial; font-size:12px; text-align:justify; line-height:1.6;">
+          Las preguntas de la encuesta fueron diseñadas para obtener información sobre los hábitos de manejo de residuos en mi vecindario, conectándolas directamente con los objetivos de la investigación.
+        </div>
+      </div>
+      <div style="flex:1; min-width:250px; border:2px solid var(--red); border-radius:12px; padding:16px; text-align:center;">
+        <div style="font-size:16px; font-weight:800; color:var(--red); margin-bottom:6px;">❌ Texto centrado (incorrecto)</div>
+        <div style="background:#f9f9f9; padding:12px; border-radius:8px; font-family:Arial; font-size:12px; text-align:center; line-height:1.6;">
+          Las preguntas de la encuesta fueron diseñadas para obtener información sobre los hábitos de manejo de residuos en mi vecindario, conectándolas directamente con los objetivos de la investigación.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 18: EJEMPLO PRODUCTO ===== -->
+<div class="slide" id="slide-18">
+  <div class="slide-header">📄 Ejemplo: Así debe verse tu documento</div>
+  <p class="content-text" style="text-align:center;">Ejemplo con el tema de contaminación ambiental:</p>
+  <div class="example-doc">
+    <div class="doc-title" style="font-size:14px;">DISEÑO DE INSTRUMENTOS DE RECOLECCIÓN DE DATOS</div>
+    <div class="doc-title" style="font-size:12px; font-weight:normal; margin-bottom:12px;">Nombre: Ana López &nbsp;&nbsp;|&nbsp;&nbsp; Fecha: junio 2026</div>
+
+    <div class="doc-subtitle">1. Encuesta: Manejo de residuos en mi vecindario</div>
+    <div class="doc-text">A continuación se presentan las 10 preguntas diseñadas para la encuesta en línea, indicando el tipo de pregunta y su conexión con la investigación.</div>
+
+    <table style="width:100%; border-collapse:collapse; font-size:11px; font-family:Arial; margin-bottom:12px;">
+      <tr><th style="background:#244b5a; color:white; padding:6px; text-align:left;">No.</th><th style="background:#244b5a; color:white; padding:6px; text-align:left;">Pregunta</th><th style="background:#244b5a; color:white; padding:6px; text-align:left;">Tipo</th><th style="background:#244b5a; color:white; padding:6px; text-align:left;">Conecta con</th></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">1</td><td style="padding:5px; border:1px solid #ccc;">¿Separa la basura en su hogar?</td><td style="padding:5px; border:1px solid #ccc;">Cerrada (Sí/No)</td><td style="padding:5px; border:1px solid #ccc;">Objetivo 1</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">2</td><td style="padding:5px; border:1px solid #ccc;">¿Qué tipo de basura genera más?</td><td style="padding:5px; border:1px solid #ccc;">Cerrada (múltiple)</td><td style="padding:5px; border:1px solid #ccc;">Pregunta inv. 1</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">3</td><td style="padding:5px; border:1px solid #ccc;">¿Con qué frecuencia sacan la basura?</td><td style="padding:5px; border:1px solid #ccc;">Cerrada (múltiple)</td><td style="padding:5px; border:1px solid #ccc;">Pregunta inv. 1</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">4</td><td style="padding:5px; border:1px solid #ccc;">¿Qué tan importante es separar residuos?</td><td style="padding:5px; border:1px solid #ccc;">Cerrada (Likert)</td><td style="padding:5px; border:1px solid #ccc;">Hipótesis</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">5</td><td style="padding:5px; border:1px solid #ccc;">¿Conoce programas de reciclaje?</td><td style="padding:5px; border:1px solid #ccc;">Cerrada (Sí/No)</td><td style="padding:5px; border:1px solid #ccc;">Objetivo 2</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">6</td><td style="padding:5px; border:1px solid #ccc;">¿Participaría en una campaña?</td><td style="padding:5px; border:1px solid #ccc;">Cerrada (Sí/No)</td><td style="padding:5px; border:1px solid #ccc;">Hipótesis</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">7</td><td style="padding:5px; border:1px solid #ccc;">¿Por qué medio prefiere recibir info?</td><td style="padding:5px; border:1px solid #ccc;">Cerrada (múltiple)</td><td style="padding:5px; border:1px solid #ccc;">Objetivo 2</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">8</td><td style="padding:5px; border:1px solid #ccc;">¿Cómo maneja la basura en su hogar?</td><td style="padding:5px; border:1px solid #ccc;">Abierta</td><td style="padding:5px; border:1px solid #ccc;">Pregunta inv. 1</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">9</td><td style="padding:5px; border:1px solid #ccc;">¿Qué obstáculos enfrenta para reciclar?</td><td style="padding:5px; border:1px solid #ccc;">Abierta</td><td style="padding:5px; border:1px solid #ccc;">Pregunta inv. 2</td></tr>
+      <tr><td style="padding:5px; border:1px solid #ccc;">10</td><td style="padding:5px; border:1px solid #ccc;">¿Qué sugiere para mejorar el manejo?</td><td style="padding:5px; border:1px solid #ccc;">Abierta</td><td style="padding:5px; border:1px solid #ccc;">Hipótesis</td></tr>
+    </table>
+
+    <div class="doc-subtitle">2. Enlace de Google Forms o Microsoft Forms</div>
+    <div class="doc-text" style="color:#1a73e8; text-decoration:underline;">https://forms.gle/ejemplo123abc</div>
+    <div class="doc-text" style="color:#999; font-style:italic;">o bien: https://forms.office.com/r/ejemplo456</div>
+  </div>
+</div>
+
+<!-- ===== SLIDE 19: CIERRE ===== -->
+<div class="slide" id="slide-19">
+  <div class="portada">
+    <div style="font-size:60px;">📋</div>
+    <h1 style="font-size:38px;">¡Tu encuesta está lista!</h1>
+    <h2>Ahora diseña tus preguntas</h2>
+    <p class="portada-sub">Con tu encuesta bien diseñada, tendrás los datos que necesitas para comprobar tu hipótesis. En la siguiente lección implementarás tu acción y aplicarás tu encuesta.</p>
+    <div class="success-box" style="max-width:500px; text-align:center; font-size:18px;">
+      📝 <strong>Entrega tu documento Word + enlace de Forms</strong><br>(Google Forms o Microsoft Forms)<br>en el espacio indicado por tu docente.
+    </div>
+    <p class="portada-footer">Colegio Escolaris · Seminario Etapa III · 2026</p>
+  </div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<button class="nav-arrow left" id="prev-btn" onclick="changeSlide(-1)">&#9664;</button>
+<button class="nav-arrow right" id="next-btn" onclick="changeSlide(1)">&#9654;</button>
+<div class="progress-bar" id="progress-bar"></div>
+<div class="slide-counter" id="slide-counter"></div>
+
+<script>
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+
+  function updateSlide() {
+    slides.forEach((s,i) => s.classList.toggle('active', i === currentSlide));
+    document.getElementById('prev-btn').disabled = currentSlide === 0;
+    document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+    document.getElementById('progress-bar').style.width = ((currentSlide+1)/totalSlides*100)+'%';
+    document.getElementById('slide-counter').textContent = (currentSlide+1)+' / '+totalSlides;
+  }
+
+  function changeSlide(dir) {
+    const next = currentSlide + dir;
+    if (next >= 0 && next < totalSlides) { currentSlide = next; updateSlide(); }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key==='ArrowRight'||e.key==='ArrowDown') changeSlide(1);
+    if (e.key==='ArrowLeft'||e.key==='ArrowUp') changeSlide(-1);
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diff) > 60) changeSlide(diff > 0 ? 1 : -1);
+  });
+
+  // Quiz
+  function checkQuiz(id, btn, isCorrect) {
+    const container = document.getElementById(id);
+    const buttons = container.querySelectorAll('.quiz-option');
+    if (isCorrect) {
+      buttons.forEach(b => { b.disabled = true; if(b===btn) b.classList.add('correct'); });
+    } else { btn.classList.add('incorrect'); btn.disabled = true; }
+    document.getElementById(id+'-correct').classList.toggle('show', isCorrect);
+    document.getElementById(id+'-incorrect').classList.toggle('show', !isCorrect);
+    if (isCorrect) setTimeout(() => document.getElementById(id+'-incorrect').classList.remove('show'), 100);
+  }
+
+  // Matching
+  let selectedTerm = null, matchCount = 0;
+  function selectTerm(el) {
+    if (el.classList.contains('matched')) return;
+    document.querySelectorAll('.match-term').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected'); selectedTerm = el;
+  }
+  function selectDef(el) {
+    if (el.classList.contains('matched') || !selectedTerm) return;
+    if (selectedTerm.dataset.match === el.dataset.match) {
+      selectedTerm.classList.remove('selected'); selectedTerm.classList.add('matched');
+      el.classList.add('matched'); matchCount++; selectedTerm = null;
+      if (matchCount === 5) document.getElementById('match-score').classList.add('show');
+    } else { el.classList.add('wrong'); setTimeout(() => el.classList.remove('wrong'), 600); }
+  }
+
+  // Classify game
+  let selectedClassifyCard = null;
+  let classifyCorrect = 0;
+  const totalClassify = 6;
+
+  function selectCard(card) {
+    if (card.classList.contains('placed-correct')) return;
+    document.querySelectorAll('.drag-card').forEach(c => c.style.outline = 'none');
+    card.style.outline = '3px solid var(--orange)';
+    selectedClassifyCard = card;
+  }
+
+  function placeCard(zone) {
+    if (!selectedClassifyCard) return;
+    const card = selectedClassifyCard;
+    const correct = card.dataset.type === zone;
+
+    if (correct) {
+      card.classList.add('placed-correct');
+      card.style.outline = 'none';
+      document.getElementById('zone-' + zone).appendChild(card);
+      classifyCorrect++;
+      if (classifyCorrect === totalClassify) {
+        document.getElementById('classify-score').textContent = '🎉 ¡Perfecto! Clasificaste todas las preguntas correctamente.';
+        document.getElementById('classify-score').classList.add('show');
+      }
+    } else {
+      card.classList.add('placed-wrong');
+      card.style.outline = 'none';
+      setTimeout(() => card.classList.remove('placed-wrong'), 800);
+    }
+    selectedClassifyCard = null;
+  }
+
+  // True/False
+  function checkTF(id, btn, isCorrect) {
+    const statement = document.getElementById(id);
+    const btns = statement.querySelectorAll('.tf-btn');
+    btns.forEach(b => { b.disabled = true; if (b===btn) b.classList.add(isCorrect?'tf-correct':'tf-wrong'); });
+    statement.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+  }
+
+  updateSlide();
+</script>
+
+</body>
+</html>
